@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recipe Book</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="table"></canvas>
+    <form id="auth" class="card auth">
+        <h1>Recipe Book</h1>
+        <p>Log in or sign up to start cooking.</p>
+        <input name="name" placeholder="Name (signup only)">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password (min 6)" required>
+        <button value="login">Log in</button>
+        <button value="signup" class="light">Sign up</button>
+    </form>
+    <main id="app" hidden>
+        <button id="logout" class="light">Log out</button>
+        <button id="favorites">❤ My favorites</button>
+        <h1>What's in your kitchen?</h1>
+        <p class="center">Drag an ingredient into the basket, or tap it.</p>
+        <input id="search" placeholder="Search an ingredient">
+        <div id="shelf" class="shelf"></div>
+        <section id="basket" class="card">
+            <h2>🧺 Your basket</h2>
+            <p>Drop ingredients here. Tap one inside to take it out.</p>
+            <div class="basket"><div id="chips"></div><div class="weave"></div></div>
+            <button id="show">Show recipes</button>
+            <button id="clear" class="light">Clear all</button>
+        </section>
+        <h2 id="count"></h2>
+        <div id="results" class="grid"></div>
+        <details class="card">
+            <summary>Add your own recipe</summary>
+            <form id="add">
+                <input name="name" placeholder="Recipe name" required>
+                <input name="ingredients" placeholder="Ingredients, separated by commas" required>
+                <input name="time" type="number" min="1" placeholder="Time in minutes" required>
+                <textarea name="steps" rows="4" placeholder="One step per line" required></textarea>
+                <button>Save recipe</button>
+            </form>
+        </details>
+    </main>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
