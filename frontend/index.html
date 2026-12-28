@@ -20,14 +20,16 @@
     <main id="app" hidden>
         <button id="logout" class="light">Log out</button>
         <button id="favorites">❤ My favorites</button>
+        <button id="shopping">🛒 Shopping list</button>
         <h1>What's in your kitchen?</h1>
         <p class="center">Drag an ingredient into the basket, or tap it.</p>
         <input id="search" placeholder="Search an ingredient">
         <div id="shelf" class="shelf"></div>
         <section id="basket" class="card">
-            <h2>🧺 Your basket</h2>
+            <h2>Your basket</h2>
             <p>Drop ingredients here. Tap one inside to take it out.</p>
             <div class="basket"><div id="chips"></div><div class="weave"></div></div>
+            <label><input type="checkbox" id="strict" checked style="width:auto"> Only what I have</label><br>
             <button id="show">Show recipes</button>
             <button id="clear" class="light">Clear all</button>
         </section>

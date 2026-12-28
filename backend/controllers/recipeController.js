@@ -16,10 +16,11 @@ export const spoonacular = async (path, params) => {
 };
 
 // internet se recipes: pehle ingredients se dhoondo, phir details lao
-const onlineRecipes = async (have) => {
-    const found = await spoonacular("findByIngredients", {
-        ingredients: have.join(","), number: 6, ranking: 2, ignorePantry: true,
+const onlineRecipes = async (have, strict) => {
+    let found = await spoonacular("findByIngredients", {
+        ingredients: have.join(","), number: strict ? 30 : 6, ranking: 2, ignorePantry: true,
     });
+        if (strict) found = found.sort((a, b) => a.missedIngredientCount - b.missedIngredientCount).slice(0, 6);
     if (!found.length) return [];
     const details = await spoonacular("informationBulk", { ids: found.map((f) => f.id).join(",") });
     return found.map((f) => {
@@ -53,16 +54,23 @@ const savedRecipes = async (have) => {
 export const suggestRecipes = async (req, res) => {
     const have = String(req.query.have ?? "").split(",").map((i) => i.trim().toLowerCase()).filter(Boolean);
     if (!have.length) return res.json({ data: [] });
-    const saved = await savedRecipes(have.map(clean));
+        const strict = req.query.strict === "1";
+    let saved = await savedRecipes(have.map(clean));
     let online = [];
     let warning;
     try {
-        online = await onlineRecipes(have);
+        online = await onlineRecipes(have,strict);
     } catch (error) {
         console.error(error.message);
         warning = "Online recipes could not load. Check your API key or daily limit.";
     }
-    return res.json({ data: [...saved, ...online].sort((a, b) => b.match - a.match), warning });
+        let data = [...saved, ...online].sort((a, b) => b.match - a.match);
+    if (strict) {
+        const ready = data.filter((r) => !r.missing.length);
+        data = ready.length ? ready : data.sort((a, b) => a.missing.length - b.missing.length).slice(0, 6);
+    }
+    return res.json({ data, warning });
+    console.error(error.cause ?? error)
 };
 
 export const createRecipe = async (req, res) => {

@@ -21,3 +21,16 @@ const favoriteSchema = schema({
 });
 favoriteSchema.index({ user: 1, recipeId: 1 }, { unique: true });
 export const Favorite = model("Favorite", favoriteSchema);
+
+export const Pantry = model("Pantry", schema({
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+    items: [String],
+}));
+
+const shoppingSchema = schema({
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    name: text,
+    bought: { type: Boolean, default: false },
+});
+shoppingSchema.index({ user: 1, name: 1 }, { unique: true });
+export const ShoppingItem = model("ShoppingItem", shoppingSchema);

@@ -42,16 +42,28 @@ export function tilt(card) {
     card.onpointerleave = () => (card.style.transform = "");
 }
 
+function findFoodRoot(obj) {
+    let cur = obj;
+    while (cur) {
+        if (cur.userData && typeof cur.userData.jump === "number") return cur;
+        cur = cur.parent;
+    }
+    return null;
+}
+
 let started = false;
 
 // landing page ka 3D dinner table
 export function startTable(canvas) {
-    if (started) return;
+    if (!canvas || started) return;
     started = true;
+
     const renderer = new T.WebGLRenderer({ canvas, antialias: true });
     renderer.shadowMap.enabled = true;
+
     const scene = new T.Scene();
     scene.background = new T.Color("#2b1a12");
+
     const camera = new T.PerspectiveCamera(42, 1, 0.1, 100);
     const sun = new T.DirectionalLight("#ffe2b0", 2.5);
     sun.position.set(4, 10, 5);
@@ -66,12 +78,24 @@ export function startTable(canvas) {
         scene.add(mesh);
         return mesh;
     };
+
     // lakri ke takhte aur neela kapra
-    for (let i = -4; i <= 4; i++) add(new T.BoxGeometry(1.95, 0.5, 12), i % 2 ? "#7a4a2b" : "#8a5733", i * 2, -0.3, 0);
+    for (let i = -4; i <= 4; i++) {
+        add(new T.BoxGeometry(1.95, 0.5, 12), i % 2 ? "#7a4a2b" : "#8a5733", i * 2, -0.3, 0);
+    }
     add(new T.BoxGeometry(9, 0.1, 6), "#1d5fbf", 0, 0, 0);
 
-    const spots = [["chicken", -2.6, -1], ["bread", 0, -1.6], ["cheese", 2.7, -1], ["tomato", -3, 1.4],
-        ["egg", -1, 0.6], ["carrot", 1.2, 0.8], ["milk", 3.2, 1.3], ["banana", 0, 2.2]];
+    const spots = [
+        ["chicken", -2.6, -1],
+        ["bread", 0, -1.6],
+        ["cheese", 2.7, -1],
+        ["tomato", -3, 1.4],
+        ["egg", -1, 0.6],
+        ["carrot", 1.2, 0.8],
+        ["milk", 3.2, 1.3],
+        ["banana", 0, 2.2],
+    ];
+
     const foods = spots.map(([name, x, z]) => {
         add(new T.CylinderGeometry(0.95, 0.75, 0.15, 10), "#f5efe4", x, 0.12, z);
         const food = build(name);
@@ -84,22 +108,33 @@ export function startTable(canvas) {
 
     const mouse = new T.Vector2();
     const ray = new T.Raycaster();
-    canvas.onpointermove = (e) => mouse.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+
+    const updateMouse = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width || window.innerWidth;
+        const h = rect.height || window.innerHeight;
+        mouse.set(((e.clientX - rect.left) / w) * 2 - 1, 1 - ((e.clientY - rect.top) / h) * 2);
+    };
+
+    canvas.onpointermove = updateMouse;
     canvas.onpointerdown = (e) => {
-        canvas.onpointermove(e);
+        updateMouse(e);
         ray.setFromCamera(mouse, camera);
         const hit = ray.intersectObjects(foods, true)[0];
-        if (hit) hit.object.parent.userData.jump = 1;
+        const targetFood = hit && findFoodRoot(hit.object);
+        if (targetFood) targetFood.userData.jump = 1;
     };
 
     renderer.setAnimationLoop((time) => {
         if (canvas.hidden) return;
-        if (canvas.width !== innerWidth || canvas.height !== innerHeight) {
-            renderer.setSize(innerWidth, innerHeight, false);
-            camera.aspect = innerWidth / innerHeight;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (canvas.width !== w || canvas.height !== h) {
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
             camera.updateProjectionMatrix();
         }
-        const wide = innerWidth > 800;
+        const wide = w > 800;
         camera.position.set((wide ? 2.5 : 0) + mouse.x * 1.5, 8 + mouse.y, wide ? 10 : 16);
         camera.lookAt(wide ? 2.5 : 0, 0, 0);
         foods.forEach((food, i) => {
