@@ -19,7 +19,7 @@ import { Recipe } from "./backend/models/index.js";
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "frontend")));
-app.use("/three", express.static(path.join(__dirname, "backend/node_modules/three/build")));
+app.use("/three", express.static(path.join(__dirname, "node_modules/three/build")));
 
 app.use("/api/auth", authRoute);
 app.use("/api/recipes", recipeRoutes);
